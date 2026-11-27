@@ -1,0 +1,211 @@
+// Modelo físico — Sistema de Manutenção de Computadores (PostgreSQL)
+// Cole em https://dbdiagram.io para ver o diagrama e exportar a imagem.
+
+Table cliente [headercolor: #316896] {
+  cod_cliente int [pk, increment, note: 'Código identificador do cliente']
+  nome varchar(120) [not null, note: 'Nome do cliente ou razão social']
+  cpf_cnpj varchar(18) [unique, not null, note: 'CPF (pessoa física) ou CNPJ (pessoa jurídica), com máscara']
+  telefone varchar(20) [note: 'Telefone de contato']
+  email varchar(120) [note: 'E-mail de contato']
+  endereco varchar(200) [note: 'Endereço (rua, número, bairro)']
+  cidade varchar(80) [note: 'Cidade']
+  uf char(2) [note: 'Sigla da UF']
+  data_cadastro date [default: `current_date`, not null, note: 'Data do cadastro do cliente']
+  Note: 'Clientes da assistência técnica (pessoa física ou jurídica)'
+}
+
+Table cargo [headercolor: #5d6d7e] {
+  cod_cargo int [pk, increment, note: 'Código identificador do cargo']
+  nome varchar(60) [unique, not null, note: 'Nome do cargo']
+  salario_base numeric(10,2) [default: 0, check: `salario_base >= 0`, not null, note: 'Salário base do cargo em reais']
+  Note: 'Cargos dos funcionários'
+}
+
+Table funcionario [headercolor: #7d3c98] {
+  cod_funcionario int [pk, increment, note: 'Código identificador do funcionário']
+  cod_cargo int [not null, note: 'Cargo do funcionário']
+  nome varchar(120) [not null, note: 'Nome do funcionário']
+  cpf varchar(14) [unique, not null, note: 'CPF do funcionário, com máscara']
+  telefone varchar(20) [note: 'Telefone de contato']
+  email varchar(120) [note: 'E-mail do funcionário']
+  data_admissao date [default: `current_date`, not null, note: 'Data de admissão']
+  ativo boolean [default: true, not null, note: 'Indica se o funcionário está ativo']
+  Note: 'Funcionários (atendentes, técnicos, gerentes...)'
+}
+
+Table tipo_equipamento [headercolor: #5d6d7e] {
+  cod_tipo int [pk, increment, note: 'Código identificador do tipo de equipamento']
+  nome varchar(60) [unique, not null, note: 'Nome do tipo (desktop, notebook...)']
+  Note: 'Tipos de equipamento atendidos'
+}
+
+Table marca [headercolor: #5d6d7e] {
+  cod_marca int [pk, increment, note: 'Código identificador da marca']
+  nome varchar(60) [unique, not null, note: 'Nome da marca']
+  Note: 'Marcas/fabricantes de equipamentos'
+}
+
+Table equipamento [headercolor: #316896] {
+  cod_equipamento int [pk, increment, note: 'Código identificador do equipamento']
+  cod_cliente int [not null, note: 'Cliente dono do equipamento']
+  cod_tipo int [not null, note: 'Tipo do equipamento']
+  cod_marca int [not null, note: 'Marca do equipamento']
+  modelo varchar(80) [note: 'Modelo do equipamento']
+  numero_serie varchar(80) [note: 'Número de série']
+  descricao text [note: 'Descrição/estado físico do equipamento']
+  data_cadastro date [default: `current_date`, not null, note: 'Data do cadastro do equipamento']
+  Note: 'Equipamentos dos clientes trazidos para manutenção'
+}
+
+Table status_os [headercolor: #5d6d7e] {
+  cod_status int [pk, increment, note: 'Código identificador do status']
+  nome varchar(40) [unique, not null, note: 'Nome do status (Aberta, Concluída...)']
+  Note: 'Situações possíveis de uma ordem de serviço'
+}
+
+Table ordem_servico [headercolor: #b03a2e] {
+  cod_os int [pk, increment, note: 'Número da ordem de serviço']
+  cod_cliente int [not null, note: 'Cliente da OS']
+  cod_equipamento int [not null, note: 'Equipamento em manutenção']
+  cod_funcionario int [not null, note: 'Atendente que abriu a OS']
+  cod_status int [not null, note: 'Status atual da OS']
+  data_abertura timestamp [default: `now()`, not null, note: 'Data e hora de abertura']
+  data_fechamento timestamp [note: 'Data e hora de fechamento (entrega)']
+  defeito_relatado text [not null, note: 'Defeito relatado pelo cliente']
+  valor_total numeric(10,2) [default: 0, check: `valor_total >= 0`, not null, note: 'Valor total da OS (serviços + peças), gravado ao finalizar']
+  checks {
+    `data_fechamento IS NULL OR data_fechamento >= data_abertura` [name: 'ck_os_datas']
+  }
+  Note: 'Ordens de serviço abertas para cada equipamento recebido'
+}
+
+Table laudo_tecnico [headercolor: #b03a2e] {
+  cod_laudo int [pk, increment, note: 'Código identificador do laudo']
+  cod_os int [not null, note: 'Ordem de serviço do laudo']
+  cod_funcionario int [not null, note: 'Técnico responsável pelo laudo']
+  diagnostico text [not null, note: 'Diagnóstico do técnico']
+  solucao text [note: 'Solução aplicada']
+  data_laudo timestamp [default: `now()`, not null, note: 'Data e hora do laudo']
+  Note: 'Laudos técnicos (diagnóstico e solução) de cada OS'
+}
+
+Table servico [headercolor: #1f8a9e] {
+  cod_servico int [pk, increment, note: 'Código identificador do serviço']
+  nome varchar(100) [unique, not null, note: 'Nome do serviço']
+  descricao text [note: 'Descrição do serviço']
+  valor_padrao numeric(10,2) [check: `valor_padrao >= 0`, not null, note: 'Preço padrão em reais']
+  tempo_estimado_min int [check: `tempo_estimado_min > 0`, note: 'Tempo estimado de execução em minutos']
+  Note: 'Catálogo de serviços oferecidos'
+}
+
+Table os_servico [headercolor: #ca6f1e] {
+  cod_os int [note: 'Ordem de serviço']
+  cod_servico int [note: 'Serviço executado']
+  quantidade int [default: 1, check: `quantidade > 0`, not null, note: 'Quantidade executada']
+  valor_unitario numeric(10,2) [check: `valor_unitario >= 0`, not null, note: 'Valor unitário cobrado (preço na data da OS)']
+  indexes {
+    (cod_os, cod_servico) [pk]
+  }
+  Note: 'Serviços executados em cada OS (relação N x N)'
+}
+
+Table fornecedor [headercolor: #117a65] {
+  cod_fornecedor int [pk, increment, note: 'Código identificador do fornecedor']
+  nome varchar(120) [not null, note: 'Nome do fornecedor']
+  cnpj varchar(18) [unique, not null, note: 'CNPJ do fornecedor, com máscara']
+  telefone varchar(20) [note: 'Telefone de contato']
+  email varchar(120) [note: 'E-mail de contato']
+  cidade varchar(80) [note: 'Cidade']
+  uf char(2) [note: 'Sigla da UF']
+  Note: 'Fornecedores de peças'
+}
+
+Table peca [headercolor: #117a65] {
+  cod_peca int [pk, increment, note: 'Código identificador da peça']
+  cod_fornecedor int [not null, note: 'Fornecedor da peça']
+  nome varchar(100) [not null, note: 'Nome da peça']
+  descricao text [note: 'Descrição da peça']
+  preco_custo numeric(10,2) [check: `preco_custo >= 0`, not null, note: 'Preço de custo em reais']
+  preco_venda numeric(10,2) [check: `preco_venda >= 0`, not null, note: 'Preço de venda em reais']
+  qtd_estoque int [default: 0, check: `qtd_estoque >= 0`, not null, note: 'Quantidade atual em estoque']
+  estoque_minimo int [default: 0, check: `estoque_minimo >= 0`, not null, note: 'Quantidade mínima desejada em estoque']
+  Note: 'Peças em estoque usadas nos reparos'
+}
+
+Table os_peca [headercolor: #ca6f1e] {
+  cod_os int [note: 'Ordem de serviço']
+  cod_peca int [note: 'Peça utilizada']
+  quantidade int [default: 1, check: `quantidade > 0`, not null, note: 'Quantidade utilizada']
+  valor_unitario numeric(10,2) [check: `valor_unitario >= 0`, not null, note: 'Valor unitário cobrado (preço na data da OS)']
+  indexes {
+    (cod_os, cod_peca) [pk]
+  }
+  Note: 'Peças utilizadas em cada OS (relação N x N)'
+}
+
+Table pagamento [headercolor: #1e8449] {
+  cod_pagamento int [pk, increment, note: 'Código identificador do pagamento']
+  cod_os int [not null, note: 'Ordem de serviço paga']
+  forma_pagamento varchar(20) [check: `forma_pagamento IN ('dinheiro','pix','debito','credito','boleto')`, not null, note: 'Forma de pagamento (dinheiro, pix, debito, credito, boleto)']
+  valor numeric(10,2) [check: `valor > 0`, not null, note: 'Valor pago em reais']
+  parcelas int [default: 1, check: `parcelas > 0`, not null, note: 'Número de parcelas']
+  data_pagamento timestamp [default: `now()`, not null, note: 'Data e hora do pagamento']
+  Note: 'Pagamentos recebidos por ordem de serviço'
+}
+
+Ref: funcionario.cod_cargo > cargo.cod_cargo
+Ref: equipamento.cod_cliente > cliente.cod_cliente
+Ref: equipamento.cod_tipo > tipo_equipamento.cod_tipo
+Ref: equipamento.cod_marca > marca.cod_marca
+Ref: ordem_servico.cod_cliente > cliente.cod_cliente
+Ref: ordem_servico.cod_equipamento > equipamento.cod_equipamento
+Ref: ordem_servico.cod_funcionario > funcionario.cod_funcionario
+Ref: ordem_servico.cod_status > status_os.cod_status
+Ref: laudo_tecnico.cod_os > ordem_servico.cod_os
+Ref: laudo_tecnico.cod_funcionario > funcionario.cod_funcionario
+Ref: os_servico.cod_os > ordem_servico.cod_os
+Ref: os_servico.cod_servico > servico.cod_servico
+Ref: peca.cod_fornecedor > fornecedor.cod_fornecedor
+Ref: os_peca.cod_os > ordem_servico.cod_os
+Ref: os_peca.cod_peca > peca.cod_peca
+Ref: pagamento.cod_os > ordem_servico.cod_os
+
+// ---- Grupos por área do negócio (mesmas cores do modelo_fisico.png)
+TableGroup clientes {
+  cliente
+  equipamento
+}
+
+TableGroup cadastros {
+  tipo_equipamento
+  marca
+  status_os
+  cargo
+}
+
+TableGroup pessoas {
+  funcionario
+}
+
+TableGroup atendimento {
+  ordem_servico
+  laudo_tecnico
+}
+
+TableGroup itens_os {
+  os_servico
+  os_peca
+}
+
+TableGroup catalogo {
+  servico
+}
+
+TableGroup financeiro {
+  pagamento
+}
+
+TableGroup estoque {
+  peca
+  fornecedor
+}
