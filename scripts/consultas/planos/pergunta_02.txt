@@ -1,0 +1,46 @@
+Incremental Sort  (cost=36.02..36.62 rows=9 width=68) (actual time=1.247..1.268 rows=46 loops=1)
+  Sort Key: m.mes, (dense_rank() OVER (?)), f.nome
+  Presorted Key: m.mes
+  Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=197
+  ->  WindowAgg  (cost=35.99..36.21 rows=9 width=68) (actual time=1.162..1.218 rows=46 loops=1)
+        Buffers: shared hit=188
+        ->  Sort  (cost=35.99..36.01 rows=9 width=28) (actual time=0.262..0.270 rows=46 loops=1)
+              Sort Key: m.mes, m.qt_os_entregues DESC
+              Sort Method: quicksort  Memory: 27kB
+              Buffers: shared hit=188
+              ->  Hash Join  (cost=34.48..35.85 rows=9 width=28) (actual time=0.245..0.257 rows=46 loops=1)
+                    Hash Cond: (f.cod_funcionario = m.cod_funcionario)
+                    Buffers: shared hit=188
+                    ->  Seq Scan on funcionario f  (cost=0.00..1.20 rows=20 width=20) (actual time=0.025..0.026 rows=20 loops=1)
+                          Buffers: shared hit=1
+                    ->  Hash  (cost=34.37..34.37 rows=9 width=16) (actual time=0.209..0.212 rows=46 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                          Buffers: shared hit=187
+                          ->  Subquery Scan on m  (cost=34.05..34.37 rows=9 width=16) (actual time=0.178..0.200 rows=46 loops=1)
+                                Buffers: shared hit=187
+                                ->  GroupAggregate  (cost=34.05..34.28 rows=9 width=16) (actual time=0.178..0.196 rows=46 loops=1)
+                                      Group Key: ((date_trunc('month'::text, o.data_fechamento))::date), l.cod_funcionario
+                                      Buffers: shared hit=187
+                                      ->  Sort  (cost=34.05..34.08 rows=9 width=12) (actual time=0.174..0.177 rows=59 loops=1)
+                                            Sort Key: ((date_trunc('month'::text, o.data_fechamento))::date), l.cod_funcionario, o.cod_os
+                                            Sort Method: quicksort  Memory: 26kB
+                                            Buffers: shared hit=187
+                                            ->  Nested Loop  (cost=0.58..33.91 rows=9 width=12) (actual time=0.041..0.140 rows=59 loops=1)
+                                                  Buffers: shared hit=184
+                                                  ->  Nested Loop  (cost=0.29..20.56 rows=9 width=12) (actual time=0.034..0.048 rows=59 loops=1)
+                                                        Buffers: shared hit=7
+                                                        ->  Seq Scan on status_os st  (cost=0.00..1.25 rows=1 width=4) (actual time=0.010..0.011 rows=1 loops=1)
+                                                              Filter: ((nome)::text = 'Entregue'::text)
+                                                              Rows Removed by Filter: 19
+                                                              Buffers: shared hit=1
+                                                        ->  Index Scan using idx_os_status_fechamento on ordem_servico o  (cost=0.29..19.02 rows=29 width=16) (actual time=0.021..0.027 rows=59 loops=1)
+                                                              Index Cond: ((cod_status = st.cod_status) AND (data_fechamento >= date_trunc('year'::text, (CURRENT_DATE)::timestamp with time zone)))
+                                                              Buffers: shared hit=6
+                                                  ->  Index Scan using idx_laudo_os on laudo_tecnico l  (cost=0.29..1.47 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=59)
+                                                        Index Cond: (cod_os = o.cod_os)
+                                                        Buffers: shared hit=177
+Planning:
+  Buffers: shared hit=406 read=3
+Planning Time: 3.220 ms
+Execution Time: 1.433 ms

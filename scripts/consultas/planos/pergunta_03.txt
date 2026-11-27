@@ -1,0 +1,38 @@
+Sort  (cost=42.92..42.96 rows=16 width=50) (actual time=2.438..2.442 rows=14 loops=1)
+  Sort Key: (round(avg((EXTRACT(epoch FROM (o.data_fechamento - o.data_abertura)) / 86400.0)), 1)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1099 read=8
+  ->  GroupAggregate  (cost=42.08..42.60 rows=16 width=50) (actual time=2.259..2.409 rows=14 loops=1)
+        Group Key: t.nome
+        Buffers: shared hit=1096 read=8
+        ->  Sort  (cost=42.08..42.12 rows=16 width=26) (actual time=2.209..2.223 rows=290 loops=1)
+              Sort Key: t.nome
+              Sort Method: quicksort  Memory: 37kB
+              Buffers: shared hit=1096 read=8
+              ->  Hash Join  (cost=2.02..41.76 rows=16 width=26) (actual time=0.193..2.044 rows=290 loops=1)
+                    Hash Cond: (e.cod_tipo = t.cod_tipo)
+                    Buffers: shared hit=1093 read=8
+                    ->  Nested Loop  (cost=0.57..40.26 rows=16 width=20) (actual time=0.152..1.902 rows=290 loops=1)
+                          Buffers: shared hit=1092 read=8
+                          ->  Nested Loop  (cost=0.29..33.06 rows=16 width=20) (actual time=0.134..0.813 rows=290 loops=1)
+                                Buffers: shared hit=229 read=1
+                                ->  Seq Scan on status_os st  (cost=0.00..1.25 rows=1 width=4) (actual time=0.020..0.023 rows=1 loops=1)
+                                      Filter: ((nome)::text = 'Entregue'::text)
+                                      Rows Removed by Filter: 19
+                                      Buffers: shared hit=1
+                                ->  Index Only Scan using idx_os_status_fechamento on ordem_servico o  (cost=0.29..31.29 rows=52 width=24) (actual time=0.110..0.749 rows=290 loops=1)
+                                      Index Cond: ((cod_status = st.cod_status) AND (data_fechamento >= (CURRENT_DATE - '1 year'::interval)))
+                                      Heap Fetches: 290
+                                      Buffers: shared hit=228 read=1
+                          ->  Index Scan using equipamento_pkey on equipamento e  (cost=0.28..0.45 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=290)
+                                Index Cond: (cod_equipamento = o.cod_equipamento)
+                                Buffers: shared hit=863 read=7
+                    ->  Hash  (cost=1.20..1.20 rows=20 width=14) (actual time=0.026..0.026 rows=20 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on tipo_equipamento t  (cost=0.00..1.20 rows=20 width=14) (actual time=0.014..0.016 rows=20 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=482 read=1
+Planning Time: 3.758 ms
+Execution Time: 2.614 ms

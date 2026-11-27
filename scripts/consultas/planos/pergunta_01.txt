@@ -1,35 +1,36 @@
-Limit  (cost=180.52..180.53 rows=5 width=67) (actual time=0.297..0.298 rows=5 loops=1)
-  Buffers: shared hit=68
-  ->  Sort  (cost=180.52..180.57 rows=22 width=67) (actual time=0.293..0.294 rows=5 loops=1)
-        Sort Key: (sum(os.vl_cobrado)) DESC
+Limit  (cost=22.70..22.71 rows=5 width=67) (actual time=0.553..0.556 rows=5 loops=1)
+  Buffers: shared hit=211
+  ->  Sort  (cost=22.70..22.71 rows=5 width=67) (actual time=0.550..0.553 rows=5 loops=1)
+        Sort Key: (sum(((i.quantidade)::numeric * i.valor_unitario))) DESC
         Sort Method: top-N heapsort  Memory: 25kB
-        Buffers: shared hit=68
-        ->  HashAggregate  (cost=179.88..180.15 rows=22 width=67) (actual time=0.251..0.256 rows=17 loops=1)
-              Group Key: s.nm_servico
-              Batches: 1  Memory Usage: 24kB
-              Buffers: shared hit=65
-              ->  Hash Join  (cost=3.86..179.21 rows=89 width=32) (actual time=0.147..0.206 rows=47 loops=1)
-                    Hash Cond: (os.cd_servico = s.cd_servico)
-                    Buffers: shared hit=65
-                    ->  Nested Loop  (cost=2.37..177.44 rows=89 width=7) (actual time=0.055..0.104 rows=47 loops=1)
-                          Buffers: shared hit=64
-                          ->  Bitmap Heap Scan on ordem_servico o  (cost=2.08..85.60 rows=89 width=4) (actual time=0.042..0.048 rows=29 loops=1)
-                                Recheck Cond: ((dt_entrega >= (CURRENT_DATE - '6 mons'::interval)) AND (st_os = 'C'::bpchar))
-                                Heap Blocks: exact=2
-                                Buffers: shared hit=5
-                                ->  Bitmap Index Scan on idx_ordem_servico_concluidas_dt_entrega  (cost=0.00..2.06 rows=89 width=0) (actual time=0.027..0.028 rows=29 loops=1)
-                                      Index Cond: (dt_entrega >= (CURRENT_DATE - '6 mons'::interval))
-                                      Buffers: shared hit=3
-                          ->  Index Only Scan using idx_os_servico_cd_os on os_servico os  (cost=0.29..1.02 rows=1 width=11) (actual time=0.001..0.002 rows=2 loops=29)
-                                Index Cond: (cd_os = o.cd_os)
-                                Heap Fetches: 0
-                                Buffers: shared hit=59
-                    ->  Hash  (cost=1.22..1.22 rows=22 width=29) (actual time=0.028..0.028 rows=22 loops=1)
-                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
-                          Buffers: shared hit=1
-                          ->  Seq Scan on servico s  (cost=0.00..1.22 rows=22 width=29) (actual time=0.017..0.020 rows=22 loops=1)
-                                Buffers: shared hit=1
+        Buffers: shared hit=211
+        ->  GroupAggregate  (cost=22.51..22.64 rows=5 width=67) (actual time=0.440..0.495 rows=19 loops=1)
+              Group Key: s.nome
+              Buffers: shared hit=208
+              ->  Sort  (cost=22.51..22.52 rows=5 width=36) (actual time=0.395..0.400 rows=50 loops=1)
+                    Sort Key: s.nome
+                    Sort Method: quicksort  Memory: 27kB
+                    Buffers: shared hit=208
+                    ->  Nested Loop  (cost=0.72..22.45 rows=5 width=36) (actual time=0.081..0.317 rows=50 loops=1)
+                          Buffers: shared hit=205
+                          ->  Nested Loop  (cost=0.58..21.67 rows=5 width=13) (actual time=0.069..0.204 rows=50 loops=1)
+                                Buffers: shared hit=105
+                                ->  Nested Loop  (cost=0.29..13.08 rows=5 width=4) (actual time=0.055..0.080 rows=33 loops=1)
+                                      Buffers: shared hit=6
+                                      ->  Seq Scan on status_os st  (cost=0.00..1.25 rows=1 width=4) (actual time=0.031..0.035 rows=1 loops=1)
+                                            Filter: ((nome)::text = 'Entregue'::text)
+                                            Rows Removed by Filter: 19
+                                            Buffers: shared hit=1
+                                      ->  Index Scan using idx_os_status_fechamento on ordem_servico o  (cost=0.29..11.67 rows=16 width=8) (actual time=0.020..0.035 rows=33 loops=1)
+                                            Index Cond: ((cod_status = st.cod_status) AND (data_fechamento >= (CURRENT_DATE - '6 mons'::interval)))
+                                            Buffers: shared hit=5
+                                ->  Index Scan using os_servico_pkey on os_servico i  (cost=0.29..1.71 rows=1 width=17) (actual time=0.003..0.003 rows=2 loops=33)
+                                      Index Cond: (cod_os = o.cod_os)
+                                      Buffers: shared hit=99
+                          ->  Index Scan using servico_pkey on servico s  (cost=0.14..0.16 rows=1 width=31) (actual time=0.002..0.002 rows=1 loops=50)
+                                Index Cond: (cod_servico = i.cod_servico)
+                                Buffers: shared hit=100
 Planning:
-  Buffers: shared hit=454
-Planning Time: 2.753 ms
-Execution Time: 0.430 ms
+  Buffers: shared hit=452
+Planning Time: 3.879 ms
+Execution Time: 0.759 ms
