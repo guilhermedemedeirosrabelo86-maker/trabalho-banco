@@ -3,12 +3,12 @@ DO $$
 DECLARE
   v_qt int;
   v_tabela text;
+  v_cli int; v_tipo int; v_marca int; v_eqp int; v_cargo int; v_func int; v_status int;
   v_dt timestamp;
 BEGIN
-  -- 16 tabelas esperadas
-  FOREACH v_tabela IN ARRAY ARRAY['uf','cidade','cliente','cliente_pf','cliente_pj','tecnico','marca',
-    'tipo_equipamento','equipamento','ordem_servico','servico','os_servico','peca','os_peca',
-    'forma_pagamento','pagamento'] LOOP
+  -- 15 tabelas esperadas
+  FOREACH v_tabela IN ARRAY ARRAY['cliente','cargo','funcionario','tipo_equipamento','marca','equipamento',
+    'status_os','ordem_servico','laudo_tecnico','servico','os_servico','fornecedor','peca','os_peca','pagamento'] LOOP
     IF to_regclass('public.' || v_tabela) IS NULL THEN
       RAISE EXCEPTION 'FALHOU: tabela % não existe', v_tabela;
     END IF;
@@ -16,9 +16,9 @@ BEGIN
 
   SELECT count(*) INTO v_qt FROM information_schema.tables
    WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-  IF v_qt <> 16 THEN RAISE EXCEPTION 'FALHOU: esperadas 16 tabelas, há %', v_qt; END IF;
+  IF v_qt <> 15 THEN RAISE EXCEPTION 'FALHOU: esperadas 15 tabelas, há %', v_qt; END IF;
 
-  -- as 4 constraints: PK (p), FK (f), CHECK (c) e DEFAULT
+  -- as 4 constraints: PK, FK, CHECK e DEFAULT
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE contype = 'p' AND connamespace = 'public'::regnamespace) THEN
     RAISE EXCEPTION 'FALHOU: sem PRIMARY KEY'; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace) THEN
@@ -36,39 +36,25 @@ BEGIN
                       WHERE c.table_name = t.table_name AND c.constraint_type = 'PRIMARY KEY');
   IF v_qt > 0 THEN RAISE EXCEPTION 'FALHOU: % tabela(s) sem PK', v_qt; END IF;
 
-  -- CHECK de tp_pessoa barra valor inválido
+  -- CHECK de forma_pagamento barra valor fora da lista; DEFAULT de data_abertura no horário de Brasília
   BEGIN
-    INSERT INTO uf (sg_uf, nm_uf) VALUES ('ZZ', 'Teste');
-    INSERT INTO cidade (nm_cidade, cd_uf) VALUES ('Teste', currval(pg_get_serial_sequence('uf','cd_uf')));
-    INSERT INTO cliente (nm_cliente, nr_telefone, ds_logradouro, nr_endereco, nm_bairro, nr_cep, cd_cidade, tp_pessoa)
-    VALUES ('Teste', '48999999999', 'Rua A', '1', 'Centro', '88800000',
-            currval(pg_get_serial_sequence('cidade','cd_cidade')), 'Z');
-    RAISE EXCEPTION 'FALHOU: CHECK de tp_pessoa não barrou ''Z''';
-  EXCEPTION WHEN check_violation THEN
-    NULL; -- esperado (bloco desfeito automaticamente)
-  END;
-
-  -- DEFAULT de dt_entrada em horário de Brasília (não UTC)
-  BEGIN
-    INSERT INTO uf (sg_uf, nm_uf) VALUES ('ZZ', 'Teste');
-    INSERT INTO cidade (nm_cidade, cd_uf) VALUES ('Teste', currval(pg_get_serial_sequence('uf','cd_uf')));
-    INSERT INTO cliente (nm_cliente, nr_telefone, ds_logradouro, nr_endereco, nm_bairro, nr_cep, cd_cidade, tp_pessoa)
-    VALUES ('Teste', '48999999999', 'Rua A', '1', 'Centro', '88800000',
-            currval(pg_get_serial_sequence('cidade','cd_cidade')), 'F');
-    INSERT INTO marca (nm_marca) VALUES ('MarcaTeste');
-    INSERT INTO tipo_equipamento (ds_tipo_equipamento) VALUES ('TipoTeste');
-    INSERT INTO equipamento (cd_cliente, cd_marca, cd_tipo_equipamento, ds_modelo)
-    VALUES (currval(pg_get_serial_sequence('cliente','cd_cliente')), currval(pg_get_serial_sequence('marca','cd_marca')),
-            currval(pg_get_serial_sequence('tipo_equipamento','cd_tipo_equipamento')), 'Modelo');
-    INSERT INTO tecnico (nm_tecnico, nr_cpf, ds_especialidade, dt_admissao, vl_salario)
-    VALUES ('Tec', '00000000000', 'Geral', CURRENT_DATE, 1000);
-    INSERT INTO ordem_servico (cd_equipamento, cd_tecnico, ds_defeito_relatado)
-    VALUES (currval(pg_get_serial_sequence('equipamento','cd_equipamento')),
-            currval(pg_get_serial_sequence('tecnico','cd_tecnico')), 'Não liga')
-    RETURNING dt_entrada INTO v_dt;
+    INSERT INTO cliente (nome, cpf_cnpj) VALUES ('Teste', '000.000.000-00') RETURNING cod_cliente INTO v_cli;
+    INSERT INTO tipo_equipamento (nome) VALUES ('TipoTeste') RETURNING cod_tipo INTO v_tipo;
+    INSERT INTO marca (nome) VALUES ('MarcaTeste') RETURNING cod_marca INTO v_marca;
+    INSERT INTO equipamento (cod_cliente, cod_tipo, cod_marca) VALUES (v_cli, v_tipo, v_marca) RETURNING cod_equipamento INTO v_eqp;
+    INSERT INTO cargo (nome) VALUES ('CargoTeste') RETURNING cod_cargo INTO v_cargo;
+    INSERT INTO funcionario (cod_cargo, nome, cpf) VALUES (v_cargo, 'Func', '000.000.000-01') RETURNING cod_funcionario INTO v_func;
+    INSERT INTO status_os (nome) VALUES ('StatusTeste') RETURNING cod_status INTO v_status;
+    INSERT INTO ordem_servico (cod_cliente, cod_equipamento, cod_funcionario, cod_status, defeito_relatado)
+    VALUES (v_cli, v_eqp, v_func, v_status, 'Não liga') RETURNING data_abertura INTO v_dt;
     IF abs(extract(epoch FROM v_dt - (now() AT TIME ZONE 'America/Sao_Paulo'))) > 300 THEN
-      RAISE EXCEPTION 'FALHOU: dt_entrada (%) não está no horário de Brasília', v_dt;
+      RAISE EXCEPTION 'FALHOU: data_abertura (%) não está no horário de Brasília', v_dt;
     END IF;
+    BEGIN
+      INSERT INTO pagamento (cod_os, forma_pagamento, valor) VALUES (currval(pg_get_serial_sequence('ordem_servico','cod_os')), 'cheque', 10);
+      RAISE EXCEPTION 'FALHOU: CHECK de forma_pagamento não barrou ''cheque''';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
     RAISE EXCEPTION USING ERRCODE = 'P0099', MESSAGE = 'desfazer';  -- desfaz os dados de teste
   EXCEPTION WHEN SQLSTATE 'P0099' THEN
     NULL;
