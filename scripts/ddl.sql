@@ -204,3 +204,14 @@ CREATE NONCLUSTERED INDEX [ix_os_servico_cod_servico]
 ON [dbo].[os_servico] ([cod_servico])
 INCLUDE ([quantidade], [valor_unitario]);
 GO
+
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 2
+CREATE NONCLUSTERED INDEX [ix_ordem_servico_status_tecnico]
+ON [dbo].[ordem_servico] ([status], [cod_tecnico])
+INCLUDE ([data_abertura], [data_fechamento]);
+GO
+
+CREATE NONCLUSTERED INDEX [ix_funcionario_funcao]
+ON [dbo].[funcionario] ([funcao])
+INCLUDE ([nome]);
+GO

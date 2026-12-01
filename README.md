@@ -24,7 +24,7 @@ Sistema de banco de dados relacional desenvolvido em SQL Server para gerenciar o
 12. os_peca
 13. pagamento
 
-## Normalização
+### 1. Normalização
 O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas quebras intencionais por necessidade de regra de negócio, histórico e performance:
 
 1. Coluna valor_unitario nas tabelas os_servico e os_peca
@@ -33,10 +33,27 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 2. Coluna valor_total na tabela ordem_servico
 - Por que existe: O valor total da OS é um dado derivado da soma de todos os serviços e peças vinculados a ela. Manter esse valor armazenado diretamente na ordem_servico evita que o banco precise recalcular joins e somatórios pesados em os_servico e os_peca toda vez que uma listagem, tela de consulta ou relatório financeiro for exibido.
 
+### 2. Generalização x Especialização
+- **`funcionario`:** Generaliza os papéis de `atendente` e `tecnico` em uma única tabela, diferenciados pela coluna `funcao` (com `CHECK` constraint), evitando duplicação de estrutura para atributos idênticos (`nome`, `cpf`, `data_admissao`, `ativo`). Na tabela `ordem_servico`, a distinção dos papéis aparece nas FKs `cod_atendente` e `cod_tecnico`.
+- **`cliente`:** Generaliza Pessoa Física e Pessoa Jurídica na mesma tabela por meio da coluna `cpf_cnpj` (`varchar(14)`), evitando tabelas separadas para entidades que compartilham os mesmos atributos no sistema.
+
+### 3. Tratamento para Relações Muitos para Muitos (N x N)
+- **`ordem_servico` × `servico`:** Resolvida pela tabela associativa `os_servico` com chave primária composta `(cod_os, cod_servico)`, armazenando `quantidade` e `valor_unitario`.
+- **`ordem_servico` × `peca`:** Resolvida pela tabela associativa `os_peca` com chave primária composta `(cod_os, cod_peca)`, armazenando `quantidade` e `valor_unitario`.
+
+### 4. Otimização de Data Types (Tipos de Dados)
+- **Inteiros dimensionados:** Uso de `tinyint` (`quantidade` em `os_servico`), `smallint` (chaves de tabelas de menor volume como `funcionario`, `tipo_equipamento`, `marca`, `servico`, `fornecedor`, além de `qtd_estoque` e `quantidade` em `os_peca`) e `int` (tabelas de maior volume como `cliente`, `equipamento`, `ordem_servico`, `historico_status_os`, `peca` e `pagamento`), evitando o uso indiscriminado de `int`/`bigint`.
+- **Datas e horas:** Uso de `date` em `funcionario.data_admissao` (onde apenas a data é necessária) e `datetime2(0)` nas colunas transacionais com horário (`data_cadastro`, `data_abertura`, `data_fechamento`, `data_mudanca`, `data_pagamento`), sem armazenar frações de segundo desnecessárias.
+- **Outros tipos exatos:** `bit` para flag booleana (`ativo`), `char(11)`/`char(14)` para códigos de tamanho fixo (`cpf`, `cnpj`), `varchar` dimensionado conforme o conteúdo e `decimal(8, 2)` / `decimal(10, 2)` para valores monetários sem erro de arredondamento.
+
 
 ## Perguntas de Negócio
 
 ### Pergunta 1 — Quanto dinheiro cada serviço do nosso catálogo (formatação, limpeza, reparo de placa, etc.) já gerou de receita nas ordens de serviço concluídas?
+- **Objetivo:** Identificar quais serviços do catálogo são mais rentáveis e têm maior demanda nas ordens concluídas. Isso ajuda a gestão a direcionar estratégias comerciais, revisar a precificação do catálogo e priorizar recursos e treinamentos para os serviços que mais contribuem para o faturamento.
+
+### Pergunta 2 — Qual é o ranking dos técnicos por quantidade de equipamentos consertados, e qual o tempo médio em dias que cada um leva para entregar o aparelho?
+- **Objetivo:** Avaliar a produtividade e a agilidade da equipe técnica combinando o volume de entregas (ordens concluídas) com o tempo médio de conclusão. Isso permite à gestão balancear a distribuição de chamados, identificar gargalos no atendimento, reconhecer desempenhos de destaque e definir prazos mais realistas para os clientes.
 
 ## Aplicação CRUD
 - Tabela gerenciada: cliente
