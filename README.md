@@ -55,6 +55,9 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 ### Pergunta 2 — Qual é o ranking dos técnicos por quantidade de equipamentos consertados, e qual o tempo médio em dias que cada um leva para entregar o aparelho?
 - **Objetivo:** Avaliar a produtividade e a agilidade da equipe técnica combinando o volume de entregas (ordens concluídas) com o tempo médio de conclusão. Isso permite à gestão balancear a distribuição de chamados, identificar gargalos no atendimento, reconhecer desempenhos de destaque e definir prazos mais realistas para os clientes.
 
+### Pergunta 4 — Quais peças estão com estoque baixo e de qual fornecedor preciso comprar?
+- **Objetivo:** Antecipar a reposição do estoque, listando as peças que estão abaixo de um limite mínimo junto com o fornecedor e o telefone para contato. Isso evita que ordens de serviço fiquem paradas esperando peça e ajuda a gestão a planejar as compras.
+
 ## Aplicação CRUD
 - Tabela gerenciada: cliente
 - Tecnologias utilizadas: Python (Flask), HTML/CSS (Bootstrap) e driver `pyodbc` para conexão com o SQL Server.

@@ -215,3 +215,12 @@ CREATE NONCLUSTERED INDEX [ix_funcionario_funcao]
 ON [dbo].[funcionario] ([funcao])
 INCLUDE ([nome]);
 GO
+
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 4
+CREATE NONCLUSTERED INDEX [ix_peca_qtd_estoque]
+ON [dbo].[peca] ([qtd_estoque])
+INCLUDE ([nome], [cod_fornecedor]);
+GO
+
+
+
