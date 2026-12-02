@@ -58,6 +58,9 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 ### Pergunta 4 — Quais peças estão com estoque baixo e de qual fornecedor preciso comprar?
 - **Objetivo:** Antecipar a reposição do estoque, listando as peças que estão abaixo de um limite mínimo junto com o fornecedor e o telefone para contato. Isso evita que ordens de serviço fiquem paradas esperando peça e ajuda a gestão a planejar as compras.
 
+### Pergunta 5 — Qual forma de pagamento os clientes mais usam e quanto cada uma arrecadou?
+- **Objetivo:** Entender como os clientes preferem pagar e quanto entra por cada forma de pagamento. Isso ajuda a gestão a negociar taxas de cartão e maquininha, avaliar descontos para pagamentos à vista (pix e dinheiro) e planejar o fluxo de caixa.
+
 ## Aplicação CRUD
 - Tabela gerenciada: cliente
 - Tecnologias utilizadas: Python (Flask), HTML/CSS (Bootstrap) e driver `pyodbc` para conexão com o SQL Server.

@@ -222,5 +222,11 @@ ON [dbo].[peca] ([qtd_estoque])
 INCLUDE ([nome], [cod_fornecedor]);
 GO
 
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 5
+CREATE NONCLUSTERED INDEX [ix_pagamento_forma]
+ON [dbo].[pagamento] ([forma_pagamento])
+INCLUDE ([valor]);
+GO
+
 
 
