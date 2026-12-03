@@ -289,7 +289,7 @@ INSERT INTO [equipamento] ([cod_cliente], [cod_tipo_equipamento], [cod_marca], [
 GO
 
 -- ============================================================================
--- 6. ORDEM_SERVICO (100 registros)
+-- 6. ORDEM_SERVICO (112 registros)
 -- ============================================================================
 INSERT INTO [ordem_servico] ([cod_equipamento], [cod_atendente], [cod_tecnico], [status], [data_abertura], [data_fechamento], [defeito_relatado], [diagnostico], [valor_total]) VALUES
 (1, 1, 9, 'concluida', '2026-10-01 08:30:00', '2026-10-02 16:00:00', 'Notebook não liga e não acende LED do carregador', 'Curto na linha de 19V e bateria em curto', 630.00),
@@ -391,11 +391,23 @@ INSERT INTO [ordem_servico] ([cod_equipamento], [cod_atendente], [cod_tecnico], 
 (97, 5, 16, 'em analise', '2026-10-03 08:45:00', NULL, 'Equipamento não reconhece rede Wi-Fi', NULL, 0.00),
 (98, 3, 10, 'em analise', '2026-10-27 13:30:00', NULL, 'Nobreak não segura carga na falta de energia', NULL, 0.00),
 (99, 5, 16, 'aberta', '2026-10-09 11:45:00', NULL, 'Fonte queimada sem sinal de vida', NULL, 0.00),
-(100, 2, 12, 'cancelada', '2026-10-19 17:30:00', '2026-10-24 22:30:00', 'Conector de carga solto ou com mau contato', 'Cliente optou por não prosseguir com o reparo', 0.00);
+(100, 2, 12, 'cancelada', '2026-10-19 17:30:00', '2026-10-24 22:30:00', 'Conector de carga solto ou com mau contato', 'Cliente optou por não prosseguir com o reparo', 0.00),
+(11, 1, 11, 'concluida', '2026-09-05 09:00:00', '2026-09-08 17:00:00', 'Manutenção preventiva e limpeza em servidor PowerEdge', 'Limpeza interna, troca de pasta térmica e atualização de firmware', 570.00),
+(11, 2, 12, 'concluida', '2026-09-25 10:30:00', '2026-09-28 16:00:00', 'Alerta de temperatura elevada na controladora RAID', 'Substituição de ventoinha e reconfiguração de perfil térmico', 350.00),
+(11, 1, 15, 'concluida', '2026-11-05 08:30:00', '2026-11-09 18:00:00', 'Expansão de memória RAM e revisão de redundância', 'Instalado kit de memória ECC e validado array RAID', 900.00),
+(1, 1, 9, 'concluida', '2026-09-10 14:00:00', '2026-09-12 11:30:00', 'Notebook aquecendo muito e desligando em reuniões', 'Limpeza de cooler, troca de pasta térmica e otimização', 220.00),
+(1, 3, 12, 'concluida', '2026-11-08 09:15:00', '2026-11-11 15:45:00', 'Lentidão extrema após atualização do Windows', 'Upgrade de SSD NVMe e reinstalação limpa com backup', 430.00),
+(5, 2, 13, 'concluida', '2026-11-03 11:00:00', '2026-11-06 16:20:00', 'Monitor apresentando cintilação em 144Hz', 'Recalibração de fonte e substituição de cabo DisplayPort', 280.00),
+(6, 4, 10, 'concluida', '2026-09-14 10:00:00', '2026-09-16 17:00:00', 'Limpeza preventiva e troca de pasta térmica MacBook', 'Limpeza ultrassônica e aplicação de pasta térmica premium', 250.00),
+(6, 4, 9, 'concluida', '2026-11-07 13:30:00', '2026-11-10 18:00:00', 'Bateria inchada levantando o trackpad', 'Substituição da bateria e calibração do SMC', 520.00),
+(24, 7, 16, 'concluida', '2026-09-18 08:45:00', '2026-09-21 15:00:00', 'Revisão completa de rede e configuração de VPN', 'Configuração de túneis VPN e ajuste de firewall', 440.00),
+(2, 2, 10, 'concluida', '2026-11-04 14:20:00', '2026-11-06 11:00:00', 'Remoção de vírus e backup de documentos', 'Limpeza de malwares e backup em nuvem local', 250.00),
+(3, 1, 11, 'concluida', '2026-11-12 09:40:00', '2026-11-15 17:10:00', 'PC não dá vídeo após queda de energia', 'Troca de módulo de memória e atualização de BIOS', 390.00),
+(12, 5, 15, 'concluida', '2026-11-10 10:00:00', '2026-11-12 16:30:00', 'Impressora puxando várias folhas ao mesmo tempo', 'Substituição de rolete separador e limpeza de tracionador', 260.00);
 GO
 
 -- ============================================================================
--- 7. HISTORICO_STATUS_OS (100 registros)
+-- 7. HISTORICO_STATUS_OS (112 OS registradas)
 -- ============================================================================
 INSERT INTO [historico_status_os] ([cod_os], [cod_funcionario], [status_anterior], [status_novo], [observacao], [data_mudanca]) VALUES
 (1, 1, NULL, 'aberta', 'OS aberta no balcão', '2026-10-01 08:30:00'),
@@ -497,7 +509,19 @@ INSERT INTO [historico_status_os] ([cod_os], [cod_funcionario], [status_anterior
 (97, 16, 'aberta', 'em analise', 'Equipamento em bancada para diagnóstico', '2026-10-03 10:45:00'),
 (98, 10, 'aberta', 'em analise', 'Equipamento em bancada para diagnóstico', '2026-10-27 15:30:00'),
 (99, 5, NULL, 'aberta', 'OS aberta no balcão', '2026-10-09 11:45:00'),
-(100, 12, 'em analise', 'cancelada', 'Orçamento recusado pelo cliente', '2026-10-24 22:30:00');
+(100, 12, 'em analise', 'cancelada', 'Orçamento recusado pelo cliente', '2026-10-24 22:30:00'),
+(101, 11, 'em analise', 'concluida', 'Manutenção preventiva concluída', '2026-09-08 17:00:00'),
+(102, 12, 'em analise', 'concluida', 'Ventoinha substituída e testada', '2026-09-28 16:00:00'),
+(103, 15, 'em analise', 'concluida', 'Memória instalada e RAID validado', '2026-11-09 18:00:00'),
+(104, 9, 'em analise', 'concluida', 'Limpeza e otimização concluídas', '2026-09-12 11:30:00'),
+(105, 12, 'em analise', 'concluida', 'Upgrade de SSD concluído', '2026-11-11 15:45:00'),
+(106, 13, 'em analise', 'concluida', 'Fonte recalibrada e testada em 144Hz', '2026-11-06 16:20:00'),
+(107, 10, 'em analise', 'concluida', 'Limpeza concluída e temperaturas normalizadas', '2026-09-16 17:00:00'),
+(108, 9, 'em analise', 'concluida', 'Bateria substituída com sucesso', '2026-11-10 18:00:00'),
+(109, 16, 'em analise', 'concluida', 'VPN configurada e validada', '2026-09-21 15:00:00'),
+(110, 10, 'em analise', 'concluida', 'Sistema limpo e arquivos preservados', '2026-11-06 11:00:00'),
+(111, 11, 'em analise', 'concluida', 'BIOS atualizada e memória substituída', '2026-11-15 17:10:00'),
+(112, 15, 'em analise', 'concluida', 'Rolete substituído e testes de impressão ok', '2026-11-12 16:30:00');
 GO
 
 -- ============================================================================
@@ -629,7 +653,24 @@ INSERT INTO [os_servico] ([cod_os], [cod_servico], [quantidade], [valor_unitario
 (97, 12, 1, 110.00),
 (98, 15, 1, 90.00),
 (99, 18, 1, 400.00),
-(100, 1, 1, 150.00);
+(100, 1, 1, 150.00),
+(101, 3, 1, 120.00),
+(101, 11, 1, 450.00),
+(102, 12, 1, 110.00),
+(103, 11, 2, 450.00),
+(104, 3, 1, 120.00),
+(104, 17, 1, 100.00),
+(105, 7, 1, 80.00),
+(105, 1, 1, 150.00),
+(106, 8, 1, 180.00),
+(107, 3, 1, 250.00),
+(108, 7, 1, 120.00),
+(109, 16, 2, 220.00),
+(110, 1, 1, 150.00),
+(110, 17, 1, 100.00),
+(111, 7, 1, 80.00),
+(111, 19, 1, 90.00),
+(112, 9, 1, 140.00);
 GO
 
 -- ============================================================================
@@ -787,7 +828,13 @@ INSERT INTO [os_peca] ([cod_os], [cod_peca], [quantidade], [valor_unitario]) VAL
 (97, 20, 1, 90.00),
 (98, 7, 1, 90.00),
 (99, 14, 1, 460.00),
-(100, 1, 2, 280.00);
+(100, 1, 2, 280.00),
+(102, 12, 1, 240.00),
+(105, 1, 1, 200.00),
+(106, 6, 1, 100.00),
+(108, 2, 1, 400.00),
+(111, 4, 1, 220.00),
+(112, 13, 1, 120.00);
 GO
 
 -- ============================================================================
@@ -893,5 +940,17 @@ INSERT INTO [pagamento] ([cod_os], [forma_pagamento], [valor], [data_pagamento])
 (47, 'credito', 50.00, '2026-11-17 18:16:00'),
 (48, 'debito', 100.00, '2026-11-01 02:32:00'),
 (49, 'dinheiro', 100.00, '2026-11-08 17:18:00'),
-(50, 'boleto', 120.00, '2026-09-07 00:04:00');
+(50, 'boleto', 120.00, '2026-09-07 00:04:00'),
+(101, 'pix', 570.00, '2026-09-08 17:15:00'),
+(102, 'boleto', 350.00, '2026-09-28 16:15:00'),
+(103, 'credito', 900.00, '2026-11-09 18:20:00'),
+(104, 'pix', 220.00, '2026-09-12 11:45:00'),
+(105, 'credito', 430.00, '2026-11-11 16:00:00'),
+(106, 'debito', 280.00, '2026-11-06 16:30:00'),
+(107, 'pix', 250.00, '2026-09-16 17:15:00'),
+(108, 'credito', 520.00, '2026-11-10 18:15:00'),
+(109, 'boleto', 440.00, '2026-09-21 15:20:00'),
+(110, 'dinheiro', 250.00, '2026-11-06 11:10:00'),
+(111, 'pix', 390.00, '2026-11-15 17:25:00'),
+(112, 'debito', 260.00, '2026-11-12 16:40:00');
 GO

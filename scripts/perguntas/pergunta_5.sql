@@ -14,5 +14,5 @@ SELECT
     qtd_pagamentos,
     total_recebido
 FROM total_por_forma
-ORDER BY total_recebido DESC;
+ORDER BY qtd_pagamentos DESC;
 GO

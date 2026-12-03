@@ -13,7 +13,7 @@ RETURN
         COUNT(os.cod_os)                          AS quantidade_os,       
         SUM(os.valor_total)                       AS total_gasto,         
         CAST(AVG(os.valor_total) AS DECIMAL(10,2)) AS gasto_medio_por_os,
-        RANK() OVER (ORDER BY SUM(os.valor_total) DESC) AS posicao        
+        RANK() OVER (ORDER BY COUNT(os.cod_os) DESC, SUM(os.valor_total) DESC) AS posicao      
     FROM cliente c
     INNER JOIN equipamento e     ON e.cod_cliente = c.cod_cliente         
     INNER JOIN ordem_servico os  ON os.cod_equipamento = e.cod_equipamento

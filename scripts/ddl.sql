@@ -223,8 +223,14 @@ GO
 
 CREATE NONCLUSTERED INDEX [ix_ordem_servico_equipamento]
 ON [dbo].[ordem_servico] ([cod_equipamento])
-INCLUDE ([status], [valor_total]);
+INCLUDE ([status], [valor_total])
+WHERE [status] = 'concluida';
 GO
+
+CREATE NONCLUSTERED INDEX ix_cliente_cidade 
+ON dbo.cliente (cidade) 
+INCLUDE (nome);
+
 
 -- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 4
 CREATE NONCLUSTERED INDEX [ix_peca_qtd_estoque]

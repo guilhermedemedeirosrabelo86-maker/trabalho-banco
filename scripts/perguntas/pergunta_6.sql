@@ -15,6 +15,7 @@ BEGIN
         THROW 50002, 'Status invalido. Use em analise ou aguardando peca.', 1;
 
     SELECT
+        COUNT(*) OVER()                                 AS total_os_paradas,
         os.cod_os,
         c.nome                                          AS cliente,
         c.telefone,
