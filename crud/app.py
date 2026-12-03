@@ -7,9 +7,9 @@ app.secret_key = "chave_secreta_assistencia"
 
 # CONFIGURAÇÃO DO SQL SERVER (Docker - Autenticação SQL)
 SERVER = os.getenv("DB_SERVER", "localhost,1433")
-DATABASE = os.getenv("DB_DATABASE", "teste_trab_final")
+DATABASE = os.getenv("DB_DATABASE", "trab_final_bd2")
 USERNAME = os.getenv("DB_USER", "sa")
-PASSWORD = os.getenv("DB_PASSWORD", "Docker07*12")
+PASSWORD = os.getenv("DB_PASSWORD", "satc@123")
 
 CONN_STR = (
     f"DRIVER={{ODBC Driver 18 for SQL Server}};"
