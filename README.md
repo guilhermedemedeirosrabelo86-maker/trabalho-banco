@@ -72,6 +72,12 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 - Tecnologias utilizadas: Python (Flask), HTML/CSS (Bootstrap) e driver `pyodbc` para conexão com o SQL Server.
 - Funcionalidades: Cadastro (Create), Listagem (Read), Edição (Update) e Exclusão (Delete) de clientes diretamente no banco de dados.
 
+
+## Documentação
+- **Dicionário de dados:** [`dicionario_dados/dicionario_dados.xlsx`](dicionario_dados/dicionario_dados.xlsx) — uma aba por tabela no modelo do `template1.xlsx`, com tipo, valores mín./máx., nulidade, PK, FK, descrição e todos os índices (clustered, nonclustered, unique e filtrados).
+- **Relatório final:** [`relatorio-final/relatorio_final.pdf`](relatorio-final/relatorio_final.pdf) (fonte em [`relatorio_final.docx`](relatorio-final/relatorio_final.docx)), preenchido conforme o `template1.docx`.
+- **Apresentação:** [`apresentacao/apresentacao_final.pptx`](apresentacao/apresentacao_final.pptx).
+
 ---
 
 ## Como Rodar em Outro PC
@@ -136,3 +142,12 @@ python crud/app.py
 *(No Windows, se houver mais de uma versão do Python instalada, utilize `py -3.13 crud/app.py` ou a versão onde instalou o `flask` e o `pyodbc`.)*
 
 Depois acesse no navegador: `http://127.0.0.1:5000`
+
+---
+
+## Referências
+- Microsoft Learn — Documentação do SQL Server: tipos de dados, índices, `CREATE FUNCTION`, `CREATE PROCEDURE`, `CREATE TRIGGER`: https://learn.microsoft.com/pt-br/sql/
+- dbdiagram.io — modelagem do diagrama físico: https://dbdiagram.io
+- Flask — documentação oficial: https://flask.palletsprojects.com
+- pyodbc — documentação: https://github.com/mkleehammer/pyodbc/wiki
+- Modelo de repositório do professor: https://github.com/jlsilva01/projeto-bd2-satc
