@@ -64,6 +64,8 @@ O banco foi modelado respeitando as 3 Formas Normais (3FN), mas possui duas queb
 ### Pergunta 5 — Qual forma de pagamento os clientes mais usam e quanto cada uma arrecadou?
 - **Objetivo:** Entender como os clientes preferem pagar e quanto entra por cada forma de pagamento. Isso ajuda a gestão a negociar taxas de cartão e maquininha, avaliar descontos para pagamentos à vista (pix e dinheiro) e planejar o fluxo de caixa.
 
+### Pergunta 6 — Quais e a quantas OS estão paradas (em análise ou aguardando peça) há mais de X dias?
+- **Objetivo:** Identificar as ordens de serviço que estão paradas há mais tempo nos status de análise ou aguardando peça. Isso ajuda a gestão a localizar atrasos no atendimento, priorizar OS pendentes e evitar que equipamentos permaneçam parados por longos períodos, melhorando o prazo de entrega aos clientes.
 
 ## Aplicação CRUD
 - Tabela gerenciada: cliente

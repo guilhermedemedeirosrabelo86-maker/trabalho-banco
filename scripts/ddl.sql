@@ -238,6 +238,16 @@ ON [dbo].[pagamento] ([forma_pagamento])
 INCLUDE ([valor]);
 GO
 
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 6
+CREATE NONCLUSTERED INDEX [ix_ordem_servico_paradas]
+ON [dbo].[ordem_servico] ([data_abertura])
+INCLUDE ([cod_equipamento], [cod_tecnico], [status], [diagnostico])
+WHERE [status] IN ('em analise', 'aguardando peca');
+GO
 
+CREATE NONCLUSTERED INDEX [ix_historico_os_status]
+ON [dbo].[historico_status_os] ([cod_os], [status_novo])
+INCLUDE ([data_mudanca]);
+GO
 
 
