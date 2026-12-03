@@ -216,6 +216,16 @@ ON [dbo].[funcionario] ([funcao])
 INCLUDE ([nome]);
 GO
 
+-- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 3
+CREATE NONCLUSTERED INDEX [ix_equipamento_cod_cliente]
+ON [dbo].[equipamento] ([cod_cliente]);
+GO
+
+CREATE NONCLUSTERED INDEX [ix_ordem_servico_equipamento]
+ON [dbo].[ordem_servico] ([cod_equipamento])
+INCLUDE ([status], [valor_total]);
+GO
+
 -- ÍNDICES NÃO-CLUSTERIZADOS — PERGUNTA DE NEGÓCIO 4
 CREATE NONCLUSTERED INDEX [ix_peca_qtd_estoque]
 ON [dbo].[peca] ([qtd_estoque])
@@ -227,6 +237,7 @@ CREATE NONCLUSTERED INDEX [ix_pagamento_forma]
 ON [dbo].[pagamento] ([forma_pagamento])
 INCLUDE ([valor]);
 GO
+
 
 
 
